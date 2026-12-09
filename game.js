@@ -198,7 +198,7 @@ async function win(){
   $("black").style.transition="opacity 4.5s"; $("black").classList.remove("on");
 }
 const cd=$("candles");
-for(let i=0;i<5;i++){ const c=document.createElement("div"); c.className="cd"; c.innerHTML='<div class="fl"></div><div class="sm"></div>'; cd.appendChild(c); }
+for(let i=0;i<3;i++){ const c=document.createElement("div"); c.className="cd"; c.innerHTML='<div class="fl"></div><div class="sm"></div>'; cd.appendChild(c); }
 let blown=false;
 $("cake").onclick = async () => {
   if(blown) return; blown=true;
