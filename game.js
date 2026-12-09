@@ -100,7 +100,7 @@ $("bDuck").addEventListener("pointerdown",e=>{e.preventDefault();duckHeld=true;p
 addEventListener("keydown",e=>{ if(e.code==="Space"||e.code==="ArrowUp") jumpReq=true; if(e.code==="ArrowDown") duckHeld=true; });
 addEventListener("keyup",e=>{ if(e.code==="ArrowDown") duckHeld=false; });
 
-const TIPS=[[4.5,"🎂 Ada yang manis menantimu di depan…"],[8.5,"🕯️ Sebentar lagi ada lilin yang harus kamu tiup"],[12.5,"🎬 Ada video spesial di ujung perjalanan"],[16.5,"💌 Dikit lagi… pesan dari kakakmu sudah dekat!"],[20,"🏁 Garis finis di depan, terus lari!"]];
+const TIPS=[[4.5,"Ultah ya bang?"],[8.5,"Udah 20 ya mat?"],[12.5,"CEPET WOI ADA SESUATU TUH"],[16.5,"CEPETT!"],[20,"🏁 Garis finis di depannn, dapetin aku yeahh"]];
 let tipT=0;
 function showTip(s){ const e=$("tip"); e.textContent=s; e.style.opacity=1; clearTimeout(tipT); tipT=setTimeout(()=>e.style.opacity=0,3200); }
 const PH=56, PW=44;
@@ -209,13 +209,13 @@ $("cake").onclick = async () => {
   await wait(3500);
   $("cake").classList.add("away");
   await wait(500);
-  $("cakeTitle").textContent = "Ada kado buat kamu 🎁 Pencet kadonya!";
+  $("cakeTitle").textContent = "Ada kado dari April nieh 🎁 Pencet kadonya!";
   $("gift").classList.add("in");
 };
 $("gift").onclick = async () => {
   const g=$("gift"); if(g.classList.contains("open")) return;
   g.classList.add("open");
-  $("cakeTitle").textContent = "Ada pesan buat kamu 💌";
+  $("cakeTitle").textContent = "Cekk ini tuh dibuat dengan kasih sayang 💌";
   await wait(700);
   $("vid").classList.add("in");
 };
