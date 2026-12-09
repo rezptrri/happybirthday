@@ -7,7 +7,7 @@ function prime(){ A.slice(1).forEach(a=>{ a.muted=true; const fin=()=>{ try{a.pa
 const AC=window.AudioContext||window.webkitAudioContext; let actx=null; const buf={}, srcs={};
 try{ if(AC){ actx=new AC();
   const dec=ab=>new Promise((res,rej)=>{ const p=actx.decodeAudioData(ab,res,rej); if(p&&p.catch)p.catch(rej); });
-  A.forEach(a=>{ fetch(a.src).then(r=>r.arrayBuffer()).then(dec).then(b=>{buf[a.id]=b}).catch(()=>{}); });
+  A.forEach(a=>{ fetch(a.src).then(r=>r.arrayBuffer()).then(dec).then(b=>{buf[a.id]=b; a.muted=true; try{a.pause()}catch(e){}}).catch(()=>{}); });
 } }catch(e){ actx=null; }
 function unlock(){ if(!actx) return; try{ if(actx.state!=="running") actx.resume(); const b=actx.createBuffer(1,1,22050), s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(0); }catch(e){} }
 ["pointerdown","touchstart","touchend","click"].forEach(ev=>addEventListener(ev,unlock,true));
@@ -22,8 +22,6 @@ function play(a){
   try{ a.muted=false; a.currentTime=0; }catch(e){} try{ const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
 }
 function stop(a){ a._want=false; killSrc(a); try{a.pause()}catch(e){} }
-/* kalau browser sempat menahan lagu, coba lagi di sentuhan berikutnya */
-addEventListener("pointerdown",()=>{ [A[2],A[3]].forEach(a=>{ if(a._want&&!srcs[a.id]&&a.paused&&!a.ended){ const p=a.play(); if(p&&p.catch)p.catch(()=>{}); } }); },true);
 
 /* ---------- 1. tirai ---------- */
 $("open").onclick = () => {
