@@ -1,4 +1,4 @@
-const NAME = "Adek";            // ganti dengan nama adikmu
+const NAME = "RAHMAT KURNIAWAN";            // ganti dengan nama adikmu
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(r => setTimeout(r, ms));
 /* ===== SUARA: 3 elemen saja (efek1, efek2, musik). Musik cuma 1 jalur, jadi mustahil double ===== */
