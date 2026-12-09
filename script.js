@@ -1,31 +1,33 @@
 const NAME = "Adek";            // ganti dengan nama adikmu
 const $ = id => document.getElementById(id);
 const wait = ms => new Promise(r => setTimeout(r, ms));
+/* ===== SUARA: 3 elemen saja (efek1, efek2, musik). Musik cuma 1 jalur, jadi mustahil double ===== */
 const A = [1,2,3,4].map(n => $("s"+n));
-A.forEach(a=>a.addEventListener("ended",()=>{a._want=false}));
-function prime(){ A.slice(1).forEach(a=>{ a.muted=true; const fin=()=>{ try{a.pause();a.currentTime=0}catch(e){} a.muted=false; }; try{ const p=a.play(); if(p&&p.then) p.then(fin,()=>{a.muted=false}); else fin(); }catch(e){ a.muted=false; } }); }
-const AC=window.AudioContext||window.webkitAudioContext; let actx=null; const buf={}, srcs={};
-try{ if(AC){ actx=new AC();
-  const dec=ab=>new Promise((res,rej)=>{ const p=actx.decodeAudioData(ab,res,rej); if(p&&p.catch)p.catch(rej); });
-  A.forEach(a=>{ fetch(a.src).then(r=>r.arrayBuffer()).then(dec).then(b=>{buf[a.id]=b; a.muted=true; try{a.pause()}catch(e){}}).catch(()=>{}); });
-} }catch(e){ actx=null; }
-function unlock(){ if(!actx) return; try{ if(actx.state!=="running") actx.resume(); const b=actx.createBuffer(1,1,22050), s=actx.createBufferSource(); s.buffer=b; s.connect(actx.destination); s.start(0); }catch(e){} }
-["pointerdown","touchstart","touchend","click"].forEach(ev=>addEventListener(ev,unlock,true));
-function killSrc(a){ const s=srcs[a.id]; if(s){ delete srcs[a.id]; try{s.onended=null;s.stop(0)}catch(e){} } }
-function play(a){
-  a._want=true;
-  if(actx && buf[a.id]){
-    try{ unlock(); killSrc(a); const s=actx.createBufferSource(); s.buffer=buf[a.id]; s.loop=a.loop; s.connect(actx.destination);
-      s.onended=()=>{ if(srcs[a.id]===s){ delete srcs[a.id]; a._want=false; } };
-      s.start(0); srcs[a.id]=s; return; }catch(e){}
-  }
-  try{ a.muted=false; a.currentTime=0; }catch(e){} try{ const p=a.play(); if(p&&p.catch) p.catch(()=>{}); }catch(e){}
+const URLS = {};
+A.forEach(a=>{ URLS[a.id]=a.getAttribute("src"); a.removeAttribute("src"); try{a.load()}catch(e){} });
+Object.keys(URLS).forEach(id=>{ const u=URLS[id]; fetch(u).then(r=>r.blob()).then(bl=>{ URLS[id]=URL.createObjectURL(bl); }).catch(()=>{}); });
+const SIL = "data:audio/wav;base64,UklGRnMEAABXQVZFZm10IBAAAAABAAEAESsAABErAAABAAgAZGF0YU8EAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgA==";
+const MUS = new Audio(), SFX1 = new Audio(), SFX2 = new Audio();
+const CH = { s1:SFX1, s2:SFX2, s3:MUS, s4:MUS };
+let unlocked = false, pend = null;
+function unlock(){
+  if(unlocked) return;
+  let ok = 0;
+  [SFX2, MUS].forEach(e=>{ try{ e.src=SIL; const p=e.play(); if(p&&p.then) p.then(()=>{ ok++; }).catch(()=>{}); }catch(x){} });
+  unlocked = true;
 }
-function stop(a){ a._want=false; killSrc(a); try{a.pause()}catch(e){} }
+function play(a){
+  const e = CH[a.id]; if(!e) return;
+  try{ e.loop = (a.id==="s3"); e.src = URLS[a.id]; e._cur = a.id; e.currentTime = 0;
+       const p = e.play(); if(p&&p.catch) p.catch(()=>{ pend = e; }); }catch(x){}
+}
+function stop(a){ const e = CH[a.id]; if(e && e._cur===a.id){ try{ e.pause(); }catch(x){} } if(pend && pend._cur===a.id) pend=null; }
+/* kalau browser menahan suara, coba lagi di sentuhan berikutnya (hanya elemen yang sama, jadi tidak double) */
+["touchend","click"].forEach(ev=>addEventListener(ev,()=>{ if(pend){ const e=pend; pend=null; if(e.paused){ const p=e.play(); if(p&&p.catch)p.catch(()=>{}); } } },true));
 
 /* ---------- 1. tirai ---------- */
 $("open").onclick = () => {
-  try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){} unlock(); if(!actx) prime(); play(A[0]);
+  try{navigator.audioSession&&(navigator.audioSession.type="playback")}catch(e){} unlock(); play(A[0]);
   $("curtain").classList.add("open");
   setTimeout(()=>$("curtain").classList.add("hide"), 1800);
 };
