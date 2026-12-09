@@ -23,7 +23,7 @@ function play(a){
 }
 function stop(a){ a._want=false; killSrc(a); try{a.pause()}catch(e){} }
 /* kalau browser sempat menahan lagu, coba lagi di sentuhan berikutnya */
-addEventListener("pointerdown",()=>{ [A[2],A[3]].forEach(a=>{ if(a._want&&a.paused&&!a.ended){ const p=a.play(); if(p&&p.catch)p.catch(()=>{}); } }); },true);
+addEventListener("pointerdown",()=>{ [A[2],A[3]].forEach(a=>{ if(a._want&&!srcs[a.id]&&a.paused&&!a.ended){ const p=a.play(); if(p&&p.catch)p.catch(()=>{}); } }); },true);
 
 /* ---------- 1. tirai ---------- */
 $("open").onclick = () => {
