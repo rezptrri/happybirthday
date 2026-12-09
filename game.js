@@ -54,7 +54,7 @@ box.addEventListener("pointercancel",()=>endTear(false));
 function rip(){
   hT.style.transform=""; hB.style.transform="";
   play(A[1]); box.classList.add("gone"); $("hint").classList.add("hide");
-  $("cap").textContent = "Dan inilah glow up-nya ✨";
+  $("cap").textContent = "MUahh uwaow 💋🫦✨";
   const sp=$("spark"); sp.classList.remove("hide");
   for(let i=0;i<14;i++){ const s=document.createElement("i"); s.textContent=i%3?"✨":"💫"; s.style.left=Math.random()*90+"%"; s.style.top=Math.random()*90+"%"; s.style.fontSize=(14+Math.random()*16)+"px"; s.style.animationDelay=(Math.random()*1.4)+"s"; sp.appendChild(s); }
   /* otomatis mengecil begitu suara robek selesai (cadangan 7,5 detik kalau suaranya tertahan) */
